@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { X, Send, Loader2 } from 'lucide-react';
+import { X, Send, Loader2, Volume2, VolumeX } from 'lucide-react';
 
 import NeonBackground from '@/components/NeonBackground';
+import useSeaSound from '@/hooks/useSeaSound';
 
 const LOGO = '/logo.png';
 
@@ -379,6 +380,11 @@ const HomePage = () => {
     const reduce = useReducedMotion();
     const [contactOpen, setContactOpen] = useState(false);
     const [logoFailed, setLogoFailed] = useState(false);
+    // Moment the text animation starts; the sea sound syncs its waves to it.
+    const startRef = useRef(performance.now());
+    const { enabled: soundOn, toggle: toggleSound } = useSeaSound(
+        startRef.current
+    );
 
     // Wave loop: each word rises in, glows, then recedes; the whole
     // sequence loops so the text keeps washing in like the sea.
@@ -419,6 +425,43 @@ const HomePage = () => {
             <DateTimeTicker />
             <TopLinks onContact={() => setContactOpen(true)} />
             <NeonBackground />
+
+            <motion.button
+                type="button"
+                onClick={toggleSound}
+                aria-label="Sea sound"
+                aria-pressed={soundOn}
+                title="Sound of the sea"
+                className="fixed right-[2vw] top-2 z-30 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-transparent text-cyan-200/80 outline-none transition hover:text-cyan-100 focus-visible:text-cyan-100 focus-visible:ring-2 focus-visible:ring-cyan-300/70"
+                style={{ filter: 'drop-shadow(0 0 6px rgba(0,229,255,0.5))' }}
+                animate={
+                    reduce || soundOn
+                        ? { opacity: 1 }
+                        : {
+                              opacity: [0.6, 1, 0.6],
+                              filter: [
+                                  'drop-shadow(0 0 3px rgba(0,229,255,0.35))',
+                                  'drop-shadow(0 0 12px rgba(0,229,255,0.9))',
+                                  'drop-shadow(0 0 3px rgba(0,229,255,0.35))',
+                              ],
+                          }
+                }
+                transition={
+                    reduce || soundOn
+                        ? { duration: 0.2 }
+                        : {
+                              duration: 2.6,
+                              ease: 'easeInOut',
+                              repeat: Infinity,
+                          }
+                }
+            >
+                {soundOn ? (
+                    <Volume2 className="h-5 w-5" strokeWidth={1.75} />
+                ) : (
+                    <VolumeX className="h-5 w-5" strokeWidth={1.75} />
+                )}
+            </motion.button>
 
             <div className="relative z-10 mx-auto flex min-h-[100dvh] max-w-4xl flex-col items-center justify-center px-6 py-20 text-center">
                 {/* logo + brand */}
