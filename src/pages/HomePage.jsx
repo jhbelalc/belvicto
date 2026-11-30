@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { X, Send, Loader2, Volume2, VolumeX } from 'lucide-react';
 
@@ -23,10 +23,8 @@ const formatDateTime = (d) => {
     );
 };
 
-// Ticker that drifts left → right → left across the top, with its own
-// rhythm (5 segments, each 1–6s) that is unrelated to the wave text.
+// Live date and time, fixed at the top left above the links.
 const DateTimeTicker = () => {
-    const reduce = useReducedMotion();
     const [now, setNow] = useState(() => new Date());
 
     useEffect(() => {
@@ -34,50 +32,13 @@ const DateTimeTicker = () => {
         return () => clearInterval(id);
     }, []);
 
-    // 5 random hold points across the width + random per-leg durations.
-    const { xKeys, times, duration } = useMemo(() => {
-        const legs = 5;
-        const durations = Array.from(
-            { length: legs },
-            () => 1 + Math.random() * 5
-        );
-        const total = durations.reduce((a, b) => a + b, 0);
-        const times = [0];
-        let acc = 0;
-        durations.forEach((d) => {
-            acc += d;
-            times.push(acc / total);
-        });
-        // positions in vw for left edge of the element (returns to start)
-        const positions = ['2vw']; // ['2vw', '55vw', '20vw', '70vw', '35vw', '2vw'];
-        return { xKeys: positions, times, duration: total };
-    }, []);
-
-    const text = formatDateTime(now);
-
     return (
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-20 h-10">
-            <motion.span
-                className="absolute top-2 whitespace-nowrap font-mono text-[0.7rem] font-semibold uppercase tracking-[0.35em] text-cyan-200/80"
-                style={{
-                    textShadow: '0 0 10px rgba(0,229,255,0.5)',
-                    left: 0,
-                }}
-                animate={reduce ? { left: '2vw' } : { left: xKeys }}
-                transition={
-                    reduce
-                        ? {}
-                        : {
-                              duration,
-                              times,
-                              ease: 'easeInOut',
-                              repeat: Infinity,
-                          }
-                }
-            >
-                {text}
-            </motion.span>
-        </div>
+        <span
+            className="pointer-events-none absolute left-[2vw] top-2 z-20 whitespace-nowrap font-mono text-[0.7rem] font-semibold uppercase tracking-[0.35em] text-cyan-200/80"
+            style={{ textShadow: '0 0 10px rgba(0,229,255,0.5)' }}
+        >
+            {formatDateTime(now)}
+        </span>
     );
 };
 
