@@ -25,6 +25,9 @@ export const GAMES = [
         tagline: '3D memory maze',
         url: 'https://www.belvicto.com/games/labyrinth/',
         icon: '/images/labyrinth.svg',
+        storeUrl: 'https://apps.apple.com/us/app/labyrinth-memory-maze/id6839039313',
+        // Not on Google Play yet: shows the early tester popup. Replace with `playUrl` once published.
+        playTesterEmail: 'belvictodeveloper@gmail.com',
         intro: 'Take a quick look at the way out, then find it from memory. Labyrinth shows you the maze from above with the escape route marked, then drops you inside it in 3D. Walk the corridors and retrace the path: you get just enough time to leave, or you lose.',
         facts: [
             'Study the maze from above while the way out is shown.',
