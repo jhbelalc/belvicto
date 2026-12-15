@@ -1,11 +1,21 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 	<head>
 		<meta charset="UTF-8" />
 		<link rel="icon" type="image/svg+xml" href="/vite.svg" />
 		<meta name="generator" content="Hostinger Horizons" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<title>Belvicto - Software Advisory</title>
+		<script>
+			(function () {
+				var theme = 'dark';
+				try {
+					var saved = localStorage.getItem('belvicto.theme');
+					if (saved === 'light' || saved === 'contrast' || saved === 'dark') theme = saved;
+				} catch (e) {}
+				document.documentElement.setAttribute('data-theme', theme);
+			})();
+		</script>
 	</head>
 	<body>
 		<div id="root"></div>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
     X,
@@ -12,6 +12,14 @@ import {
 } from 'lucide-react';
 
 import NeonBackground from '@/components/NeonBackground';
+import SiteControls, {
+    CONTROL_BUTTON_CLASS,
+    CONTROL_BUTTON_STYLE,
+    MENU_CONTENT_CLASS,
+    MENU_ITEM_CLASS,
+} from '@/components/SiteControls';
+import { useI18n } from '@/i18n/LanguageContext';
+import { useTheme } from '@/theme/ThemeContext';
 import useAmbientSound from '@/hooks/useAmbientSound';
 import {
     DropdownMenu,
@@ -23,23 +31,15 @@ import {
 } from '@/components/ui/dropdown-menu';
 
 const SOUND_OPTIONS = [
-    { id: 'sea', label: 'Sea waves', Icon: Waves },
-    { id: 'rain', label: 'Rain', Icon: CloudRain },
-    { id: 'river', label: 'Rushing river', Icon: Droplets },
-    { id: 'waterfall', label: 'Waterfall', Icon: Mountain },
+    { id: 'sea', labelKey: 'sound.sea', Icon: Waves },
+    { id: 'rain', labelKey: 'sound.rain', Icon: CloudRain },
+    { id: 'river', labelKey: 'sound.river', Icon: Droplets },
+    { id: 'waterfall', labelKey: 'sound.waterfall', Icon: Mountain },
 ];
 const SOUND_ICONS = Object.fromEntries(
     SOUND_OPTIONS.map(({ id, Icon }) => [id, Icon])
 );
-const SOUND_ITEM_CLASS =
-    'gap-2 rounded-md py-2 text-cyan-200 focus:bg-cyan-400/10 focus:text-cyan-100 data-[state=checked]:text-cyan-100';
-
 const LOGO = '/logo.png';
-
-const PARAGRAPH =
-    'Successful digital transformation begins with informed decisions. With over two decades of experience designing, modernizing, and leading software initiatives across diverse industries, we guide organizations through technology change with a focus on scalability, performance, and AI-driven innovation. From legacy modernization to future-ready architectures, we provide the expertise needed to move forward with confidence.';
-
-const words = PARAGRAPH.split(' ');
 
 const formatDateTime = (d) => {
     const pad = (n) => String(n).padStart(2, '0');
@@ -64,7 +64,7 @@ const DateTimeTicker = () => {
     return (
         <span
             className="pointer-events-none absolute left-[2vw] top-2 z-20 whitespace-nowrap font-mono text-[0.7rem] font-semibold uppercase tracking-[0.35em] text-cyan-200/80"
-            style={{ textShadow: '0 0 10px rgba(0,229,255,0.5)' }}
+            style={{ textShadow: '0 0 10px rgb(var(--glow)/0.5)' }}
         >
             {formatDateTime(now)}
         </span>
@@ -73,9 +73,11 @@ const DateTimeTicker = () => {
 
 const LINK_CLASS =
     'block cursor-pointer whitespace-nowrap bg-transparent p-0 text-left font-mono text-[0.7rem] font-semibold uppercase tracking-[0.35em] text-cyan-200/80 outline-none transition hover:text-cyan-100 focus-visible:text-cyan-100';
-const LINK_STYLE = { textShadow: '0 0 10px rgba(0,229,255,0.5)' };
+const LINK_STYLE = { textShadow: '0 0 10px rgb(var(--glow)/0.5)' };
 
 const TopLinks = ({ onContact }) => {
+    const { t } = useI18n();
+    // null: not fetched yet; '': fetched but unavailable
     const [ip, setIp] = useState(null);
     const [visible, setVisible] = useState(false);
     const [loading, setLoading] = useState(false);
@@ -87,7 +89,7 @@ const TopLinks = ({ onContact }) => {
             setVisible(false);
             return;
         }
-        if (ip) {
+        if (ip !== null) {
             setVisible(true);
             return;
         }
@@ -95,9 +97,9 @@ const TopLinks = ({ onContact }) => {
         try {
             const res = await fetch('/myip.php', { cache: 'no-store' });
             const data = await res.json();
-            setIp(data.ip || 'Unavailable');
+            setIp(data.ip || '');
         } catch {
-            setIp('Unavailable');
+            setIp('');
         } finally {
             setLoading(false);
             setVisible(true);
@@ -112,7 +114,11 @@ const TopLinks = ({ onContact }) => {
                 className={LINK_CLASS}
                 style={LINK_STYLE}
             >
-                {loading ? '...' : visible ? ip : 'Show my IP'}
+                {loading
+                    ? '...'
+                    : visible
+                    ? ip || t('home.ipUnavailable')
+                    : t('home.ipShow')}
             </button>
             <button
                 type="button"
@@ -120,7 +126,7 @@ const TopLinks = ({ onContact }) => {
                 className={LINK_CLASS}
                 style={LINK_STYLE}
             >
-                Contact
+                {t('nav.contact')}
             </button>
             <a
                 href="https://jhbelalc.github.io/jhbelalc/"
@@ -129,7 +135,7 @@ const TopLinks = ({ onContact }) => {
                 className={LINK_CLASS}
                 style={LINK_STYLE}
             >
-                Portfolio
+                {t('nav.portfolio')}
             </a>
             <a
                 href="/projects"
@@ -138,7 +144,7 @@ const TopLinks = ({ onContact }) => {
                 className={LINK_CLASS}
                 style={LINK_STYLE}
             >
-                Projects
+                {t('nav.projects')}
             </a>
             <a
                 href="/highlights"
@@ -147,26 +153,27 @@ const TopLinks = ({ onContact }) => {
                 className={LINK_CLASS}
                 style={LINK_STYLE}
             >
-                Highlights
+                {t('nav.highlights')}
             </a>
             <a
                 href="/play"
                 target="_blank"
                 rel="noopener noreferrer"
-                title="All work and no play makes Jack a dull boy"
+                title={t('nav.playTitle')}
                 className={LINK_CLASS}
                 style={LINK_STYLE}
             >
-                All work &amp; no play…
+                {t('nav.play')}
             </a>
         </div>
     );
 };
 
 const NEON_INPUT =
-    'w-full rounded-lg border border-cyan-400/25 bg-[#081422]/70 px-4 py-3 font-mono text-sm text-cyan-50 placeholder:text-cyan-200/30 outline-none transition focus:border-cyan-300/70 focus:shadow-[0_0_18px_rgba(0,229,255,0.35)]';
+    'w-full rounded-lg border border-cyan-400/25 bg-field/70 px-4 py-3 font-mono text-sm text-cyan-50 placeholder:text-cyan-200/30 outline-none transition focus:border-cyan-300/70 focus:shadow-[0_0_18px_rgb(var(--glow)/0.35)]';
 
 const ContactDialog = ({ open, onClose }) => {
+    const { t } = useI18n();
     const [form, setForm] = useState({
         name: '',
         whatsapp: '',
@@ -190,7 +197,7 @@ const ContactDialog = ({ open, onClose }) => {
         e.preventDefault();
         setError('');
         if (!form.name.trim() || !form.email.trim() || !form.message.trim()) {
-            setError('Please fill in name, email and message.');
+            setError(t('contact.errorRequired'));
             return;
         }
         if (status === 'sending') return;
@@ -211,14 +218,14 @@ const ContactDialog = ({ open, onClose }) => {
             });
             if (res.status === 429) {
                 setStatus('idle');
-                setError('Too many messages sent. Please try again later.');
+                setError(t('contact.errorRate'));
                 return;
             }
             if (!res.ok) throw new Error('Send failed');
             setStatus('sent');
         } catch (err) {
             setStatus('idle');
-            setError('Something went wrong. Please try again.');
+            setError(t('contact.errorGeneric'));
         }
     };
 
@@ -248,7 +255,7 @@ const ContactDialog = ({ open, onClose }) => {
                     exit={{ opacity: 0 }}
                 >
                     <div
-                        className="absolute inset-0 bg-[#02040a]/80 backdrop-blur-sm"
+                        className="absolute inset-0 bg-scrim/80 backdrop-blur-sm"
                         onClick={handleClose}
                     />
                     <motion.div
@@ -256,12 +263,12 @@ const ContactDialog = ({ open, onClose }) => {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 24, scale: 0.96 }}
                         transition={{ duration: 0.3, ease: 'easeOut' }}
-                        className="relative z-10 w-full max-w-md overflow-hidden rounded-2xl border border-cyan-400/30 bg-[#050b16]/95 p-7 shadow-[0_0_60px_rgba(0,229,255,0.25)]"
+                        className="relative z-10 w-full max-w-md overflow-hidden rounded-2xl border border-cyan-400/30 bg-panel/95 p-7 shadow-[0_0_60px_rgb(var(--glow)/0.25)]"
                     >
                         <div className="pointer-events-none absolute -top-24 left-1/2 h-48 w-48 -translate-x-1/2 rounded-full bg-cyan-500/20 blur-[80px]" />
                         <button
                             onClick={handleClose}
-                            aria-label="Close"
+                            aria-label={t('contact.close')}
                             className="absolute right-4 top-4 text-cyan-200/60 transition hover:text-cyan-100"
                         >
                             <X className="h-5 w-5" strokeWidth={1.75} />
@@ -270,26 +277,25 @@ const ContactDialog = ({ open, onClose }) => {
                         {status === 'sent' ? (
                             <div className="relative py-8 text-center">
                                 <h2 className="neon-text font-mono text-2xl font-semibold tracking-[0.15em]">
-                                    MESSAGE SENT
+                                    {t('contact.sentTitle')}
                                 </h2>
                                 <p className="mt-4 text-sm text-cyan-100/70">
-                                    Thanks for reaching out. We&apos;ll get back to
-                                    you shortly.
+                                    {t('contact.sentText')}
                                 </p>
                                 <button
                                     onClick={handleClose}
-                                    className="mt-7 rounded-lg border border-cyan-400/40 px-6 py-2.5 font-mono text-xs uppercase tracking-[0.25em] text-cyan-100 transition hover:bg-cyan-400/10 hover:shadow-[0_0_20px_rgba(0,229,255,0.35)]"
+                                    className="mt-7 rounded-lg border border-cyan-400/40 px-6 py-2.5 font-mono text-xs uppercase tracking-[0.25em] text-cyan-100 transition hover:bg-cyan-400/10 hover:shadow-[0_0_20px_rgb(var(--glow)/0.35)]"
                                 >
-                                    Close
+                                    {t('contact.close')}
                                 </button>
                             </div>
                         ) : (
                             <form onSubmit={handleSubmit} className="relative">
                                 <h2 className="neon-text font-mono text-2xl font-semibold tracking-[0.12em]">
-                                    CONTACT ME
+                                    {t('contact.title')}
                                 </h2>
                                 <p className="mt-2 mb-6 font-mono text-[0.65rem] uppercase tracking-[0.35em] text-cyan-300/60">
-                                    Use this to send me a message or directly to john@belvicto.com
+                                    {t('contact.hint')}
                                 </p>
 
                                 <div className="space-y-3">
@@ -305,7 +311,7 @@ const ContactDialog = ({ open, onClose }) => {
                                     />
                                     <input
                                         className={NEON_INPUT}
-                                        placeholder="Name *"
+                                        placeholder={t('contact.name')}
                                         value={form.name}
                                         onChange={update('name')}
                                         required
@@ -313,26 +319,26 @@ const ContactDialog = ({ open, onClose }) => {
                                     <input
                                         className={NEON_INPUT}
                                         type="email"
-                                        placeholder="Email *"
+                                        placeholder={t('contact.email')}
                                         value={form.email}
                                         onChange={update('email')}
                                         required
                                     />
                                     <input
                                         className={NEON_INPUT}
-                                        placeholder="WhatsApp number (optional)"
+                                        placeholder={t('contact.whatsapp')}
                                         value={form.whatsapp}
                                         onChange={update('whatsapp')}
                                     />
                                     <input
                                         className={NEON_INPUT}
-                                        placeholder="Cell number (optional)"
+                                        placeholder={t('contact.cell')}
                                         value={form.cell}
                                         onChange={update('cell')}
                                     />
                                     <textarea
                                         className={`${NEON_INPUT} min-h-[110px] resize-none`}
-                                        placeholder="Message *"
+                                        placeholder={t('contact.message')}
                                         value={form.message}
                                         onChange={update('message')}
                                         required
@@ -348,14 +354,16 @@ const ContactDialog = ({ open, onClose }) => {
                                 <button
                                     type="submit"
                                     disabled={status === 'sending'}
-                                    className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg border border-cyan-400/50 bg-cyan-400/10 py-3 font-mono text-xs uppercase tracking-[0.3em] text-cyan-100 transition hover:bg-cyan-400/20 hover:shadow-[0_0_24px_rgba(0,229,255,0.45)] disabled:opacity-60"
+                                    className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg border border-cyan-400/50 bg-cyan-400/10 py-3 font-mono text-xs uppercase tracking-[0.3em] text-cyan-100 transition hover:bg-cyan-400/20 hover:shadow-[0_0_24px_rgb(var(--glow)/0.45)] disabled:opacity-60"
                                 >
                                     {status === 'sending' ? (
                                         <Loader2 className="h-4 w-4 animate-spin" />
                                     ) : (
                                         <Send className="h-4 w-4" strokeWidth={1.75} />
                                     )}
-                                    {status === 'sending' ? 'Sending' : 'Send message'}
+                                    {status === 'sending'
+                                        ? t('contact.sending')
+                                        : t('contact.send')}
                                 </button>
                             </form>
                         )}
@@ -368,6 +376,12 @@ const ContactDialog = ({ open, onClose }) => {
 
 const HomePage = () => {
     const reduce = useReducedMotion();
+    const { theme } = useTheme();
+    // High contrast keeps the paragraph still and fully legible.
+    const staticText = reduce || theme === 'contrast';
+    const { t, lang } = useI18n();
+    const paragraph = t('home.paragraph');
+    const words = useMemo(() => paragraph.split(' '), [paragraph]);
     const [contactOpen, setContactOpen] = useState(false);
     const [logoFailed, setLogoFailed] = useState(false);
     // Moment the text animation starts; the sea sound syncs its waves to it.
@@ -411,28 +425,29 @@ const HomePage = () => {
     };
 
     return (
-        <main className="relative min-h-[100dvh] overflow-hidden bg-[#04070f] text-[#eafcff]">
+        <main className="relative min-h-[100dvh] overflow-hidden bg-ink text-fg">
             <DateTimeTicker />
             <TopLinks onContact={() => setContactOpen(true)} />
             <NeonBackground />
 
+            <SiteControls>
             <DropdownMenu modal={false}>
                 <DropdownMenuTrigger asChild>
                     <motion.button
                         type="button"
-                        aria-label="Ambient sound"
-                        title="Ambient sounds"
-                        className="fixed right-[2vw] top-2 z-30 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-transparent text-cyan-200/80 outline-none transition hover:text-cyan-100 focus-visible:text-cyan-100 focus-visible:ring-2 focus-visible:ring-cyan-300/70"
-                        style={{ filter: 'drop-shadow(0 0 6px rgba(0,229,255,0.5))' }}
+                        aria-label={t('sound.label')}
+                        title={t('sound.title')}
+                        className={CONTROL_BUTTON_CLASS}
+                        style={CONTROL_BUTTON_STYLE}
                         animate={
                             reduce || soundOn
                                 ? { opacity: 1 }
                                 : {
                                       opacity: [0.6, 1, 0.6],
                                       filter: [
-                                          'drop-shadow(0 0 3px rgba(0,229,255,0.35))',
-                                          'drop-shadow(0 0 12px rgba(0,229,255,0.9))',
-                                          'drop-shadow(0 0 3px rgba(0,229,255,0.35))',
+                                          'drop-shadow(0 0 3px rgb(var(--glow)/0.35))',
+                                          'drop-shadow(0 0 12px rgb(var(--glow)/0.9))',
+                                          'drop-shadow(0 0 3px rgb(var(--glow)/0.35))',
                                       ],
                                   }
                         }
@@ -451,7 +466,7 @@ const HomePage = () => {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
                     align="end"
-                    className="z-40 min-w-[11rem] rounded-lg border-cyan-300/30 bg-[#04070f]/90 p-1.5 text-cyan-200 shadow-[0_0_18px_rgba(0,229,255,0.25)] backdrop-blur"
+                    className={MENU_CONTENT_CLASS}
                 >
                     <DropdownMenuRadioGroup
                         value={sound ?? 'off'}
@@ -460,27 +475,28 @@ const HomePage = () => {
                             else select(value);
                         }}
                     >
-                        {SOUND_OPTIONS.map(({ id, label, Icon }) => (
+                        {SOUND_OPTIONS.map(({ id, labelKey, Icon }) => (
                             <DropdownMenuRadioItem
                                 key={id}
                                 value={id}
-                                className={SOUND_ITEM_CLASS}
+                                className={MENU_ITEM_CLASS}
                             >
                                 <Icon className="h-4 w-4" />
-                                {label}
+                                {t(labelKey)}
                             </DropdownMenuRadioItem>
                         ))}
                         <DropdownMenuSeparator className="bg-cyan-300/20" />
                         <DropdownMenuRadioItem
                             value="off"
-                            className={SOUND_ITEM_CLASS}
+                            className={MENU_ITEM_CLASS}
                         >
                             <VolumeX className="h-4 w-4" />
-                            Off
+                            {t('sound.off')}
                         </DropdownMenuRadioItem>
                     </DropdownMenuRadioGroup>
                 </DropdownMenuContent>
             </DropdownMenu>
+            </SiteControls>
 
             <div className="relative z-10 mx-auto flex min-h-[100dvh] max-w-4xl flex-col items-center justify-center px-6 py-20 text-center">
                 {/* logo + brand */}
@@ -493,45 +509,46 @@ const HomePage = () => {
                     <button
                         type="button"
                         onClick={() => setContactOpen(true)}
-                        aria-label="Open contact form"
+                        aria-label={t('home.openContact')}
                         className="group relative rounded-full outline-none"
                     >
                         {logoFailed ? (
                             <span
-                                aria-label="Belvicto logo"
-                                className="flex h-24 w-24 items-center justify-center rounded-full border border-cyan-300/60 bg-[#081422] font-mono text-5xl font-semibold text-cyan-100 drop-shadow-[0_0_25px_rgba(0,229,255,0.55)] transition duration-300 group-hover:scale-105 group-hover:drop-shadow-[0_0_40px_rgba(0,229,255,0.85)]"
+                                aria-label={t('home.logoAlt')}
+                                className="flex h-24 w-24 items-center justify-center rounded-full border border-cyan-300/60 bg-field font-mono text-5xl font-semibold text-cyan-100 drop-shadow-[0_0_25px_rgb(var(--glow)/0.55)] transition duration-300 group-hover:scale-105 group-hover:drop-shadow-[0_0_40px_rgb(var(--glow)/0.85)]"
                             >
                                 B
                             </span>
                         ) : (
                             <img
                                 src={LOGO}
-                                alt="Belvicto logo"
+                                alt={t('home.logoAlt')}
                                 onError={() => setLogoFailed(true)}
-                                className="h-24 w-24 cursor-pointer drop-shadow-[0_0_25px_rgba(0,229,255,0.55)] transition duration-300 group-hover:scale-105 group-hover:drop-shadow-[0_0_40px_rgba(0,229,255,0.85)]"
+                                className="h-24 w-24 cursor-pointer drop-shadow-[0_0_25px_rgb(var(--glow)/0.55)] transition duration-300 group-hover:scale-105 group-hover:drop-shadow-[0_0_40px_rgb(var(--glow)/0.85)]"
                             />
                         )}
                         <span className="pointer-events-none absolute -bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap font-mono text-[0.55rem] uppercase tracking-[0.3em] text-cyan-300/0 transition duration-300 group-hover:text-cyan-300/70">
-                            Contact me
+                            {t('home.contactMe')}
                         </span>
                     </button>
-                    <h1 className="mt-5 font-mono text-3xl font-semibold tracking-[0.35em] text-white sm:text-4xl">
+                    <h1 className="mt-5 font-mono text-3xl font-semibold tracking-[0.35em] text-fg sm:text-4xl">
                         <span className="neon-text">BELVICTO</span>
                     </h1>
                     <p className="mt-3 font-mono text-[0.7rem] uppercase tracking-[0.45em] text-cyan-300/70">
-                        Software Advisory
+                        {t('home.subtitle')}
                     </p>
                 </motion.div>
 
                 {/* wave text */}
                 <motion.p
-                    variants={reduce ? undefined : container}
-                    initial={reduce ? undefined : 'initial'}
-                    animate={reduce ? undefined : 'animate'}
+                    key={`${lang}-${staticText}`}
+                    variants={staticText ? undefined : container}
+                    initial={staticText ? undefined : 'initial'}
+                    animate={staticText ? undefined : 'animate'}
                     className="max-w-3xl text-balance text-lg font-light leading-relaxed text-cyan-50/90 sm:text-2xl sm:leading-[1.7]"
                 >
-                    {reduce
-                        ? PARAGRAPH
+                    {staticText
+                        ? paragraph
                         : words.map((word, i) => (
                               <motion.span
                                   key={i}
@@ -548,7 +565,7 @@ const HomePage = () => {
             <ContactDialog open={contactOpen} onClose={() => setContactOpen(false)} />
 
             <footer className="relative z-10 pb-8 text-center font-mono text-[0.65rem] uppercase tracking-[0.3em] text-cyan-200/40">
-                © {new Date().getFullYear()} Belvicto — Guiding software decisions
+                {t('home.footer', { year: new Date().getFullYear() })}
             </footer>
         </main>
     );

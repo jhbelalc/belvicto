@@ -17,6 +17,31 @@ module.exports = {
 		},
 		extend: {
 			colors: {
+				cyan: {
+					50: 'rgb(var(--cyan-50) / <alpha-value>)',
+					100: 'rgb(var(--cyan-100) / <alpha-value>)',
+					200: 'rgb(var(--cyan-200) / <alpha-value>)',
+					300: 'rgb(var(--cyan-300) / <alpha-value>)',
+					400: 'rgb(var(--cyan-400) / <alpha-value>)',
+					500: 'rgb(var(--cyan-500) / <alpha-value>)',
+				},
+				fuchsia: {
+					400: 'rgb(var(--fuchsia-400) / <alpha-value>)',
+					600: 'rgb(var(--fuchsia-600) / <alpha-value>)',
+				},
+				blue: {
+					500: 'rgb(var(--blue-500) / <alpha-value>)',
+				},
+				amber: {
+					200: 'rgb(var(--amber-200) / <alpha-value>)',
+					300: 'rgb(var(--amber-300) / <alpha-value>)',
+				},
+				ink: 'rgb(var(--ink) / <alpha-value>)',
+				panel: 'rgb(var(--panel) / <alpha-value>)',
+				field: 'rgb(var(--field) / <alpha-value>)',
+				scrim: 'rgb(var(--scrim) / <alpha-value>)',
+				fg: 'rgb(var(--fg) / <alpha-value>)',
+				glow: 'rgb(var(--glow) / <alpha-value>)',
 				border: 'hsl(var(--border))',
 				input: 'hsl(var(--input))',
 				ring: 'hsl(var(--ring))',

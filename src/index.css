@@ -8,10 +8,75 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Theme palette: space-separated RGB channels so Tailwind opacity modifiers work. */
+:root,
+[data-theme='dark'] {
+  --cyan-50: 236 254 255;
+  --cyan-100: 207 250 254;
+  --cyan-200: 165 243 252;
+  --cyan-300: 103 232 249;
+  --cyan-400: 34 211 238;
+  --cyan-500: 6 182 212;
+  --fuchsia-400: 232 121 249;
+  --fuchsia-600: 192 38 211;
+  --blue-500: 59 130 246;
+  --amber-200: 253 230 138;
+  --amber-300: 252 211 77;
+  --ink: 4 7 15;
+  --panel: 5 11 22;
+  --field: 8 20 34;
+  --scrim: 2 4 10;
+  --fg: 234 252 255;
+  --glow: 0 229 255;
+  color-scheme: dark;
+}
+
+[data-theme='light'] {
+  --cyan-50: 8 47 58;
+  --cyan-100: 10 62 76;
+  --cyan-200: 14 85 102;
+  --cyan-300: 14 116 144;
+  --cyan-400: 8 145 178;
+  --cyan-500: 6 182 212;
+  --fuchsia-400: 192 38 211;
+  --fuchsia-600: 217 70 239;
+  --blue-500: 59 130 246;
+  --amber-200: 146 64 14;
+  --amber-300: 217 119 6;
+  --ink: 238 244 248;
+  --panel: 255 255 255;
+  --field: 247 251 253;
+  --scrim: 226 234 240;
+  --fg: 8 47 58;
+  --glow: 34 211 238;
+  color-scheme: light;
+}
+
+[data-theme='contrast'] {
+  --cyan-50: 255 255 255;
+  --cyan-100: 255 255 255;
+  --cyan-200: 255 255 255;
+  --cyan-300: 255 255 0;
+  --cyan-400: 255 255 0;
+  --cyan-500: 0 0 0;
+  --fuchsia-400: 255 128 255;
+  --fuchsia-600: 0 0 0;
+  --blue-500: 0 0 0;
+  --amber-200: 255 215 0;
+  --amber-300: 255 215 0;
+  --ink: 0 0 0;
+  --panel: 0 0 0;
+  --field: 0 0 0;
+  --scrim: 0 0 0;
+  --fg: 255 255 255;
+  --glow: 0 0 0;
+  color-scheme: dark;
+}
+
 body {
   font-family: "DM Sans", sans-serif;
   overflow-x: clip;
-  background-color: #04070f;
+  background-color: rgb(var(--ink));
 }
 
 .font-mono {
@@ -19,10 +84,10 @@ body {
 }
 
 .neon-text {
-  color: #eafcff;
+  color: rgb(var(--fg));
   text-shadow:
-    0 0 6px rgba(0, 229, 255, 0.9),
-    0 0 14px rgba(0, 229, 255, 0.7),
+    0 0 6px rgb(var(--glow) / 0.9),
+    0 0 14px rgb(var(--glow) / 0.7),
     0 0 30px rgba(0, 160, 255, 0.6),
     0 0 55px rgba(80, 120, 255, 0.45);
   animation: neon-flicker 4.5s infinite;
@@ -30,8 +95,81 @@ body {
 
 .wave-word {
   text-shadow:
-    0 0 8px rgba(0, 229, 255, 0.45),
+    0 0 8px rgb(var(--glow) / 0.45),
     0 0 22px rgba(0, 180, 255, 0.28);
+}
+
+[data-theme='light'] .neon-text {
+  color: rgb(var(--cyan-100));
+  text-shadow:
+    0 0 6px rgb(var(--glow) / 0.35),
+    0 0 14px rgb(var(--glow) / 0.2);
+}
+
+[data-theme='light'] .wave-word {
+  text-shadow: 0 0 8px rgb(var(--glow) / 0.2);
+}
+
+[data-theme='contrast'] .neon-text,
+[data-theme='contrast'] .wave-word {
+  text-shadow: none;
+}
+
+[data-theme='contrast'] .neon-text {
+  animation: none;
+}
+
+[data-theme='contrast'] .theme-decor {
+  display: none;
+}
+
+/* High contrast: faded text becomes fully legible. */
+[data-theme='contrast'] [class~='text-cyan-50'],
+[data-theme='contrast'] [class*='text-cyan-50/'],
+[data-theme='contrast'] [class~='text-cyan-100'],
+[data-theme='contrast'] [class*='text-cyan-100/'],
+[data-theme='contrast'] [class~='text-cyan-200'],
+[data-theme='contrast'] [class*='text-cyan-200/'],
+[data-theme='contrast'] [class*='text-fg'] {
+  color: rgb(255 255 255) !important;
+}
+
+[data-theme='contrast'] [class~='text-cyan-300']:not([class*='text-cyan-300/0']),
+[data-theme='contrast'] [class*='text-cyan-300/']:not([class*='text-cyan-300/0']),
+[data-theme='contrast'] [class~='text-cyan-400'],
+[data-theme='contrast'] [class*='text-cyan-400/'] {
+  color: rgb(255 255 0) !important;
+}
+
+[data-theme='contrast'] [class*='border-cyan-'] {
+  border-color: rgb(255 255 0) !important;
+}
+
+[data-theme='contrast'] input::placeholder,
+[data-theme='contrast'] textarea::placeholder {
+  color: rgb(255 255 255) !important;
+  opacity: 1 !important;
+}
+
+/* High contrast menus: focused and selected items must be obvious. */
+[data-theme='contrast'] [role='menuitemradio'][data-highlighted] {
+  color: rgb(255 255 0) !important;
+  outline: 2px solid rgb(255 255 0);
+  outline-offset: -2px;
+  text-decoration: underline;
+}
+
+[data-theme='contrast'] [role='menuitemradio'][data-state='checked'] {
+  color: rgb(255 255 0) !important;
+  text-decoration: underline;
+}
+
+[data-theme='contrast'] a:focus-visible,
+[data-theme='contrast'] button:focus-visible,
+[data-theme='contrast'] input:focus-visible,
+[data-theme='contrast'] textarea:focus-visible {
+  outline: 2px solid rgb(255 255 0);
+  outline-offset: 2px;
 }
 
 @keyframes neon-flicker {
