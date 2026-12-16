@@ -39,11 +39,10 @@ const Decor = ({ store }) => (
 );
 
 // Page frame shared by every store page: backdrop, store font, header, controls, footer.
+// The stores are separate businesses: each links only back to belvicto.com, never to the other.
 const StoreShell = ({ store, children }) => {
     const { t } = useI18n();
     const theme = STORE_THEMES[store];
-    const otherKey = store === 'motor' ? 'reloj' : 'motor';
-    const other = STORES[otherKey];
 
     return (
         <div className="shop" data-store={store}>
@@ -63,9 +62,6 @@ const StoreShell = ({ store, children }) => {
                     className="shop-display shop-accent ml-auto text-lg font-bold"
                 >
                     {STORES[store].label}
-                </Link>
-                <Link to={other.path} className="shop-link hidden text-sm sm:inline">
-                    {t('shop.otherStore', { store: other.label })}
                 </Link>
             </header>
             {/* Scrolls away with the header instead of floating over the catalog. */}

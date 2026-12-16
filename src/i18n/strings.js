@@ -93,7 +93,6 @@ export const STRINGS = {
 
         // store (/motor, /reloj)
         'shop.homeLink': 'belvicto.com',
-        'shop.otherStore': 'Visit {store}',
         'shop.footer': 'Prices in COP. Purchases are completed on Mercado Libre.',
         'shop.motor.title': 'Belvicto Motor',
         'shop.motor.tagline': 'Oils, additives and grease for your engine',
@@ -232,7 +231,6 @@ export const STRINGS = {
 
         // store (/motor, /reloj)
         'shop.homeLink': 'belvicto.com',
-        'shop.otherStore': 'Visitar {store}',
         'shop.footer': 'Precios en COP. La compra se completa en Mercado Libre.',
         'shop.motor.title': 'Belvicto Motor',
         'shop.motor.tagline': 'Aceites, aditivos y grasas para tu motor',
