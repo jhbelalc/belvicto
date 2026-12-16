@@ -16,6 +16,12 @@ const allDeps = Object.keys(pkg.dependencies || {});
 
 const isDev = process.env.NODE_ENV !== 'production';
 
+// Store PHP backend (node tools/php-dev.mjs) for /api and /uploads.
+const storeProxy = {
+	'/api': 'http://127.0.0.1:8000',
+	'/uploads': 'http://127.0.0.1:8000',
+};
+
 // Only the Horizons editor may read this dev server cross-origin. `cors: true`
 // sends `Access-Control-Allow-Origin: *`, which lets any site read the source
 // transforms and call the dev-only APIs.
@@ -379,6 +385,7 @@ export default defineConfig({
 	],
 	server: {
 		port: 3000,
+		proxy: storeProxy,
 		cors: { origin: AllowedEditorOrigins },
 		headers: {
 			'Cross-Origin-Embedder-Policy': 'credentialless',
@@ -395,6 +402,7 @@ export default defineConfig({
 			],
 		},
 	},
+	preview: { proxy: storeProxy },
 	resolve: {
 		extensions: ['.jsx', '.js', '.json'],
 		alias: {

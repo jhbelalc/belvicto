@@ -104,8 +104,12 @@ const ThemeMenu = () => {
 };
 
 // Top-right stack: language, theme, then any page-specific controls.
-const SiteControls = ({ children }) => (
-    <div className="fixed right-[2vw] top-2 z-30 flex flex-col items-center gap-1">
+// Pages can pass className to position it differently (default: fixed).
+const SiteControls = ({
+    children,
+    className = 'fixed right-[2vw] top-2 z-30 flex flex-col items-center gap-1',
+}) => (
+    <div className={className}>
         <LanguageMenu />
         <ThemeMenu />
         {children}

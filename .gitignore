@@ -15,3 +15,7 @@ build/
 /.pnp\n.pnp.js
 # SMTP credentials live only on the server
 public/config.php
+
+# Store: local dev data (config, SQLite, uploads)
+.store-data/
+public/api/store/config.php
