@@ -14,28 +14,30 @@ Escribe la contraseña cuando la pida (mínimo 8 caracteres; usa una larga y ún
 Copia la línea que empieza con `$2y$`. Ese texto no es la contraseña, es su huella:
 se puede guardar en el servidor sin revelarla.
 
-## 2. Carpeta de datos (fuera de la web)
+## 2. Carpetas: no hay que crear nada
 
-En el Administrador de archivos de hPanel, en tu carpeta de inicio (la que contiene
-`public_html`, normalmente `/home/uXXXXXXXX/`), crea la carpeta `store_data`.
-Ahí vivirá la base de datos (`store.sqlite`, más `-wal` y `-shm`). No la pongas dentro de `public_html`.
+En Hostinger (vista por FTP/Cyberduck) el sitio está en `/domains/belvicto.com/public_html`.
+El backend crea solo, la primera vez que se usa:
 
-Para ver la ruta exacta de tu carpeta de inicio: hPanel → Archivos → Administrador de archivos;
-la ruta aparece arriba (por ejemplo `/home/u123456789/`).
+- `/domains/belvicto.com/store_data/` → la base de datos (`store.sqlite`, más `-wal` y `-shm`).
+  Queda **al lado** de `public_html`, no dentro, así que nadie la puede descargar desde la web.
+- `/domains/belvicto.com/public_html/uploads/store/` → las fotos de los productos.
 
 ## 3. Archivo de configuración
 
-En `public_html/api/store/`, copia `config.sample.php` como `config.php` y edítalo:
+En `public_html/api/store/` (llega con el build), copia `config.sample.php` como `config.php`
+**en esa misma carpeta** y cambia solo una línea:
 
 ```php
-'db_path'             => '/home/u123456789/store_data/store.sqlite',
-'uploads_dir'         => '/home/u123456789/public_html/uploads/store',
-'uploads_url'         => '/uploads/store',
 'admin_password_hash' => '$2y$...la línea del paso 1...',
-'allowed_hosts'       => ['belvicto.com', 'www.belvicto.com'],
 ```
 
-`config.php` no está en git ni en `dist`, así que las siguientes subidas no lo pisan.
+Las rutas ya vienen relativas (`dirname(__DIR__, 3)` = `/domains/belvicto.com`), así que no hay
+que escribir `/home/uXXXX`. Ojo: este `config.php` es distinto del que ya existe en la raíz de
+`public_html` (ese es el del formulario de contacto); no los mezcles.
+
+Con Cyberduck: descarga `config.sample.php`, edítalo en tu PC (VS Code o Notepad, da igual),
+guárdalo como `config.php` y súbelo a `public_html/api/store/`.
 
 ## 4. Comprobar
 

@@ -86,7 +86,10 @@ function store_config(): array
     }
     foreach ($paths as $p) {
         if (is_file($p)) {
+            // Swallow stray output (a UTF-8 BOM from a Windows editor would corrupt the JSON).
+            ob_start();
             $c = include $p;
+            ob_end_clean();
             $need = ['db_path', 'uploads_dir', 'uploads_url', 'admin_password_hash', 'allowed_hosts'];
             if (is_array($c) && count(array_diff($need, array_keys($c))) === 0) {
                 return $cfg = $c;
