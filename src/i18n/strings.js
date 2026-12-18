@@ -1,5 +1,5 @@
 // UI strings per language. Use {name} for interpolation.
-// Brand and product names (Belvicto, piRadar, MifacWeb, Wasp, Labyrinth, App Store, Google Play, GitHub) are not translated.
+// Brand and product names (Belvicto, piRadar, TheCatalog, MifacWeb, Wasp, Labyrinth, App Store, Google Play, GitHub) are not translated.
 
 export const STRINGS = {
     en: {

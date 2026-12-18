@@ -1,5 +1,6 @@
 // Add a new highlight by appending an object to this array.
-// Videos: { id, type: 'short' | 'video', title } where id is the YouTube video id.
+// Videos: { id, type: 'short' | 'video', title, lang? } where id is the YouTube video id.
+// A video with lang ('en' | 'es') is shown only in that language; without lang it is always shown.
 // Images go in /public/images/ (not /public/highlights: that path is the page route).
 // Text fields (tagline, intro, section titles/items, outro, video titles) are { en, es } objects.
 
@@ -119,6 +120,111 @@ export const HIGHLIGHTS = [
             { id: 'gROeHvwQ0Js', type: 'short', title: { en: 'piRadar short 1', es: 'Short de piRadar 1' } },
             { id: 'KENa9gr38fs', type: 'short', title: { en: 'piRadar short 2', es: 'Short de piRadar 2' } },
             { id: 'qO7Mhn5W89w', type: 'video', title: { en: 'piRadar video', es: 'Video de piRadar' } },
+        ],
+    },
+    {
+        id: 'thecatalog',
+        name: 'TheCatalog',
+        tagline: {
+            en: 'Product catalogs for iPhone and iPad',
+            es: 'Catálogos de productos para iPhone y iPad',
+        },
+        logo: '/images/thecatalog.png',
+        storeUrl: 'https://apps.apple.com/us/app/thecatalog-product-catalogs/id6829320432',
+        intro: {
+            en: 'TheCatalog turns your phone into a tool for building product catalogs in minutes and sharing them as a PDF by WhatsApp, email or any app. Made for small businesses, shops, catalog sellers, makers and distributors.',
+            es: 'TheCatalog convierte tu teléfono en una herramienta para crear catálogos de productos en minutos y compartirlos en PDF por WhatsApp, correo o cualquier app. Pensada para pequeños negocios, tiendas, vendedores por catálogo, artesanos y distribuidores.',
+        },
+        sections: [
+            {
+                title: { en: 'Photos that sell', es: 'Fotos que venden' },
+                items: {
+                    en: [
+                        'Up to 8 photos per product, from the camera or your photo library.',
+                        'Crop and rotate without leaving the app.',
+                        'One-tap background removal that puts the product on white (Pro, iOS 17 or later).',
+                        'Full-screen zoom, and you choose the main photo.',
+                    ],
+                    es: [
+                        'Hasta 8 fotos por producto, desde la cámara o tu galería.',
+                        'Recorta y rota sin salir de la app.',
+                        'Quita el fondo con un toque y deja el producto sobre blanco (Pro, iOS 17 o posterior).',
+                        'Zoom a pantalla completa, y tú eliges la foto principal.',
+                    ],
+                },
+            },
+            {
+                title: { en: 'Organize your products', es: 'Organiza tus productos' },
+                items: {
+                    en: [
+                        'Name, SKU, price, description and category for each product.',
+                        'Attributes such as size, color and material.',
+                        'Categories and attributes shared across all your catalogs.',
+                        'Drag to reorder, and search across every catalog, even by price range.',
+                    ],
+                    es: [
+                        'Nombre, SKU, precio, descripción y categoría para cada producto.',
+                        'Atributos como talla, color y material.',
+                        'Categorías y atributos compartidos entre todos tus catálogos.',
+                        'Arrastra para reordenar y busca en todos los catálogos, incluso por rango de precio.',
+                    ],
+                },
+            },
+            {
+                title: { en: 'Export and share', es: 'Exporta y comparte' },
+                items: {
+                    en: [
+                        'PDF catalogs in a grid or list layout.',
+                        'Editable Word and PowerPoint files (Pro).',
+                        'Your logo, phone, email, website and social networks on the catalog.',
+                        "Share straight from your iPhone's share sheet.",
+                    ],
+                    es: [
+                        'Catálogos en PDF con diseño de cuadrícula o de lista.',
+                        'Archivos editables de Word y PowerPoint (Pro).',
+                        'Tu logo, teléfono, correo, sitio web y redes sociales en el catálogo.',
+                        'Comparte directamente desde el menú de compartir de tu iPhone.',
+                    ],
+                },
+            },
+            {
+                title: { en: 'Your data, on your phone', es: 'Tus datos, en tu teléfono' },
+                items: {
+                    en: [
+                        'Works offline and stores everything on your device.',
+                        'No accounts and no ads.',
+                        'Back up to a single file and restore it, even on another phone.',
+                    ],
+                    es: [
+                        'Funciona sin conexión y guarda todo en tu dispositivo.',
+                        'Sin cuentas y sin anuncios.',
+                        'Haz una copia en un solo archivo y restáurala, incluso en otro teléfono.',
+                    ],
+                },
+            },
+            {
+                title: { en: 'Free and Pro', es: 'Gratis y Pro' },
+                items: {
+                    en: [
+                        'Free: 1 catalog with up to 25 products and 5 PDF exports a month, with a watermark.',
+                        'Pro: unlimited catalogs, products and exports without a watermark, plus Word, PowerPoint and background removal.',
+                        'Pro is available monthly, yearly or as a one-time lifetime purchase.',
+                    ],
+                    es: [
+                        'Gratis: 1 catálogo con hasta 25 productos y 5 exportaciones en PDF al mes, con marca de agua.',
+                        'Pro: catálogos, productos y exportaciones ilimitados sin marca de agua, además de Word, PowerPoint y quitar fondos.',
+                        'Pro está disponible por mes, por año o con una compra única de por vida.',
+                    ],
+                },
+            },
+        ],
+        outro: {
+            en: 'Also: light and dark themes, in English or Spanish, on iPhone and iPad.',
+            es: 'Además: temas claro y oscuro, en inglés o español, en iPhone y iPad.',
+        },
+        videos: [
+            { id: 'F7zbjiq0z_c', type: 'short', lang: 'en', title: { en: 'TheCatalog short', es: 'Short de TheCatalog' } },
+            { id: 'qPNfVoopsNA', type: 'short', lang: 'es', title: { en: 'TheCatalog short', es: 'Short de TheCatalog' } },
         ],
     },
     {

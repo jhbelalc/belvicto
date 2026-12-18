@@ -54,7 +54,8 @@ const VideoFrame = ({ video }) => {
 };
 
 const HighlightCard = ({ item }) => {
-    const { t, pick } = useI18n();
+    const { t, pick, lang } = useI18n();
+    const videos = (item.videos ?? []).filter((v) => !v.lang || v.lang === lang);
     return (
     <motion.article
         initial={{ opacity: 0, y: 18 }}
@@ -166,13 +167,13 @@ const HighlightCard = ({ item }) => {
             </p>
         )}
 
-        {item.videos?.length > 0 && (
+        {videos.length > 0 && (
             <div className="mt-8">
                 <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.3em] text-cyan-300">
                     {t('highlights.videos')}
                 </h3>
                 <div className="mt-4 flex flex-wrap items-start justify-center gap-8">
-                    {item.videos.map((video) => (
+                    {videos.map((video) => (
                         <VideoFrame key={video.id} video={video} />
                     ))}
                 </div>
