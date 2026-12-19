@@ -16,6 +16,8 @@ import LoginCard from '@/components/admin/LoginCard';
 import ProductList from '@/components/admin/ProductList';
 import ProductEditor from '@/components/admin/ProductEditor';
 import SettingsDialog from '@/components/admin/SettingsDialog';
+import MlImportDialog from '@/components/admin/MlImportDialog';
+import { decodeImportHash } from '@/lib/mlBookmarklet';
 import { ACCENTS, errorMessage, isAuthError, sortProducts } from '@/components/admin/adminUtils';
 
 const StoreAdminPage = () => {
@@ -32,13 +34,17 @@ const StoreAdminPage = () => {
     const [busyIds, setBusyIds] = useState(() => new Set());
     const [editor, setEditor] = useState(null); // { key, product|null }
     const [settingsOpen, setSettingsOpen] = useState(false);
+    const [importer, setImporter] = useState(null); // { key, message|null }
+    const [pendingImport, setPendingImport] = useState(null); // from #mlimport= (new-tab hand-off)
     const [loggingOut, setLoggingOut] = useState(false);
     const editorKey = useRef(0);
+    const hashRead = useRef(false);
     const loadSeq = useRef(0);
 
     const expire = useCallback(() => {
         setEditor(null);
         setSettingsOpen(false);
+        setImporter(null);
         setAuth('out');
         setSessionError('');
         toast.error('Sesión expirada');
@@ -73,6 +79,27 @@ const StoreAdminPage = () => {
     useEffect(() => {
         checkSession();
     }, [checkSession]);
+
+    // Data handed over by the bookmarklet in a new tab: read it once and drop the hash from the URL.
+    useEffect(() => {
+        if (hashRead.current) return;
+        hashRead.current = true;
+        const hash = window.location.hash;
+        if (!hash.startsWith('#mlimport=')) return;
+        window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+        const msg = decodeImportHash(hash);
+        if (msg) setPendingImport(msg);
+        else toast.error('No se pudieron leer los datos de Mercado Libre. Vuelve a tocar «Enviar a Belvicto».');
+    }, []);
+
+    useEffect(() => {
+        if (auth !== 'in' || !pendingImport) return;
+        if (pendingImport.store && STORES[pendingImport.store] && pendingImport.store !== store) {
+            setParams({ store: pendingImport.store }, { replace: true });
+        }
+        setImporter({ key: Date.now(), message: pendingImport });
+        setPendingImport(null);
+    }, [auth, pendingImport]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const load = useCallback(async () => {
         const seq = ++loadSeq.current;
@@ -196,6 +223,20 @@ const StoreAdminPage = () => {
         setEditor({ key: editorKey.current, product: product || null });
     };
 
+    // A product created by the importer: show it in its store and open the normal editor.
+    const importCreated = (product) => {
+        setImporter(null);
+        if (product.store !== store) setParams({ store: product.store }, { replace: true });
+        else upsert(product);
+        openEditor(product);
+    };
+
+    const viewExisting = (product) => {
+        setImporter(null);
+        if (product.store !== store) setParams({ store: product.store }, { replace: true });
+        openEditor(product);
+    };
+
     const logout = async () => {
         setLoggingOut(true);
         try {
@@ -257,6 +298,7 @@ const StoreAdminPage = () => {
                             busyIds={busyIds}
                             onRetry={load}
                             onNew={() => openEditor(null)}
+                            onImport={() => setImporter({ key: Date.now(), message: null })}
                             onEdit={openEditor}
                             onToggle={toggle}
                             onDuplicate={duplicate}
@@ -275,6 +317,19 @@ const StoreAdminPage = () => {
                             onClose={() => setEditor(null)}
                             onSaved={upsert}
                             onImages={setImages}
+                            onAuthError={expire}
+                        />
+                    )}
+                    {importer && (
+                        <MlImportDialog
+                            key={importer.key}
+                            currentStore={store}
+                            accent={accent}
+                            products={products}
+                            initialMessage={importer.message}
+                            onClose={() => setImporter(null)}
+                            onCreated={importCreated}
+                            onViewExisting={viewExisting}
                             onAuthError={expire}
                         />
                     )}

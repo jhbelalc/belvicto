@@ -556,6 +556,169 @@ function store_ingest_upload(): array
     return store_ingest_image($f['tmp_name']);
 }
 
+// --- Remote image import (Mercado Libre photos) ------------------------------
+
+// https://*.mlstatic.com only, no credentials, default port. Returns the lowercase host or null.
+function store_mlstatic_host(string $url): ?string
+{
+    if (strlen($url) > 500 || preg_match('/[\s\\\\]/', $url)) {
+        return null;
+    }
+    $p = parse_url($url);
+    if (!is_array($p) || strtolower($p['scheme'] ?? '') !== 'https' || empty($p['host']) || isset($p['user'])
+        || (isset($p['port']) && (int) $p['port'] !== 443)) {
+        return null;
+    }
+    $h = strtolower($p['host']);
+    if (!preg_match('/^[a-z0-9.-]+$/', $h) || substr($h, -strlen('.mlstatic.com')) !== '.mlstatic.com') {
+        return null;
+    }
+    return $h;
+}
+
+// One download attempt without following redirects. Returns [status, location, error].
+function store_http_get_to_file(string $url, string $dest): array
+{
+    $ua = 'BelvictoStore/1.0 (+https://belvicto.com)';
+    $max = STORE_MAX_UPLOAD_BYTES;
+    $fh = fopen($dest, 'wb');
+    if (!$fh) {
+        throw new RuntimeException('cannot write temp file');
+    }
+    $written = 0;
+    $status = 0;
+    $location = '';
+    $err = '';
+    if (function_exists('curl_init')) {
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [
+            CURLOPT_FOLLOWLOCATION => false,
+            CURLOPT_TIMEOUT => 15,
+            CURLOPT_CONNECTTIMEOUT => 8,
+            CURLOPT_USERAGENT => $ua,
+            CURLOPT_HTTPHEADER => ['Accept: image/*'],
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_SSL_VERIFYHOST => 2,
+            CURLOPT_HEADERFUNCTION => function ($c, $line) use (&$location) {
+                if (stripos($line, 'location:') === 0) {
+                    $location = trim(substr($line, 9));
+                }
+                return strlen($line);
+            },
+            CURLOPT_WRITEFUNCTION => function ($c, $chunk) use ($fh, &$written, $max) {
+                if (curl_getinfo($c, CURLINFO_RESPONSE_CODE) >= 300) {
+                    return strlen($chunk); // redirect/error bodies are discarded
+                }
+                $written += strlen($chunk);
+                if ($written > $max) {
+                    return 0; // abort
+                }
+                return fwrite($fh, $chunk);
+            },
+        ]);
+        if (defined('CURLOPT_PROTOCOLS_STR')) {
+            curl_setopt($ch, CURLOPT_PROTOCOLS_STR, 'https');
+        }
+        $ok = curl_exec($ch);
+        $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+        if ($ok === false) {
+            $err = $written > $max ? 'too_large' : 'download';
+        }
+        curl_close($ch);
+    } else {
+        $ctx = stream_context_create([
+            'http' => [
+                'method' => 'GET',
+                'header' => "User-Agent: $ua\r\nAccept: image/*\r\n",
+                'follow_location' => 0,
+                'ignore_errors' => true,
+                'timeout' => 15,
+            ],
+            'ssl' => ['verify_peer' => true, 'verify_peer_name' => true],
+        ]);
+        $in = @fopen($url, 'rb', false, $ctx);
+        if (!$in) {
+            $err = 'download';
+        } else {
+            stream_set_timeout($in, 15);
+            $meta = stream_get_meta_data($in);
+            foreach ($meta['wrapper_data'] ?? [] as $line) {
+                if (preg_match('#^HTTP/\S+\s+(\d{3})#', $line, $m)) {
+                    $status = (int) $m[1];
+                } elseif (stripos($line, 'location:') === 0) {
+                    $location = trim(substr($line, 9));
+                }
+            }
+            $deadline = time() + 15;
+            while (!feof($in) && $status < 300) {
+                $chunk = fread($in, 65536);
+                if ($chunk === false || time() > $deadline) {
+                    $err = 'download';
+                    break;
+                }
+                $written += strlen($chunk);
+                if ($written > $max) {
+                    $err = 'too_large';
+                    break;
+                }
+                fwrite($fh, $chunk);
+            }
+            fclose($in);
+        }
+    }
+    fclose($fh);
+    return [$status, $location, $err];
+}
+
+// Downloads one https://*.mlstatic.com image to a temp file and returns its path.
+// Throws StoreError('host' | 'download' | 'too_large'). The caller deletes the file.
+function store_fetch_remote_image(string $url): string
+{
+    $host = store_mlstatic_host($url);
+    if ($host === null) {
+        throw new StoreError(400, 'host');
+    }
+    $tmp = tempnam(sys_get_temp_dir(), 'bvml');
+    if ($tmp === false) {
+        throw new RuntimeException('tempnam failed');
+    }
+    try {
+        // Dev only: serve the mock host from a local folder.
+        $mockDir = store_config()['ml_image_mock_dir'] ?? '';
+        if ($mockDir !== '' && $host === 'mock.mlstatic.com') {
+            $name = basename((string) parse_url($url, PHP_URL_PATH));
+            $file = rtrim($mockDir, '/\\') . '/' . $name;
+            if (!preg_match('/^[A-Za-z0-9._-]+$/', $name) || !is_file($file) || !copy($file, $tmp)) {
+                throw new StoreError(400, 'download');
+            }
+            return $tmp;
+        }
+        $cur = $url;
+        for ($hop = 0; $hop <= 3; $hop++) {
+            [$status, $loc, $err] = store_http_get_to_file($cur, $tmp);
+            if ($err !== '') {
+                throw new StoreError(400, $err);
+            }
+            if ($status >= 300 && $status < 400 && $loc !== '') {
+                // Follow only to another https *.mlstatic.com URL.
+                if (store_mlstatic_host($loc) === null) {
+                    throw new StoreError(400, 'host');
+                }
+                $cur = $loc;
+                continue;
+            }
+            if ($status !== 200) {
+                throw new StoreError(400, 'download');
+            }
+            return $tmp;
+        }
+        throw new StoreError(400, 'download');
+    } catch (Throwable $e) {
+        @unlink($tmp);
+        throw $e;
+    }
+}
+
 // --- Serialization ----------------------------------------------------------
 
 function store_image_json(array $r): array

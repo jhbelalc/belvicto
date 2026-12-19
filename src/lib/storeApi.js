@@ -112,3 +112,10 @@ export const adminOrderImages = (productId, ids) =>
 
 export const adminSaveSettings = (settings) =>
     request('admin/settings-save.php', { method: 'POST', json: settings }).then((d) => d.settings);
+
+// Server downloads the photos (https://*.mlstatic.com only). Per-URL failures come back in `errors`.
+export const adminImportImages = (productId, urls) =>
+    request('admin/image-import.php', { method: 'POST', json: { product_id: productId, urls } }).then((d) => ({
+        images: d.images || [],
+        errors: d.errors || [],
+    }));

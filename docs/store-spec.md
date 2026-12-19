@@ -188,3 +188,84 @@ Routes (already wired in `src/App.jsx`, lazily loaded):
 Storefront UI strings are bilingual through `useI18n()` with keys prefixed `shop.` in
 `src/i18n/strings.js`; product content is shown as entered (Spanish). Admin UI is Spanish only,
 hard-coded, no i18n keys.
+
+## Import from a Mercado Libre listing (bookmarklet)
+
+No Mercado Libre account integration. Mercado Libre answers server requests and automated
+browsers with 403 / an account-verification wall, and a page on belvicto.com cannot read
+mercadolibre.com.co (same-origin policy). So the listing is read **in the owner's own Chrome tab**
+by a bookmarklet, and the data is handed back to the admin tab.
+
+### Flow
+
+1. Admin → "Importar de Mercado Libre" dialog (current store preselected, Motor/Relojes switch).
+   First time: the dialog shows the bookmarklet as a draggable link **"Enviar a Belvicto"** with
+   install instructions (drag to the bookmarks bar; Ctrl+Shift+B shows the bar).
+2. Owner pastes the listing link → "Abrir en Mercado Libre" → admin calls
+   `window.open(url + '#belvicto=' + encodeURIComponent(JSON.stringify({o: location.origin, s: store, n: nonce})))`
+   (no `noopener`, so `window.opener` may survive) and waits ("Esperando datos de Mercado Libre…",
+   with Cancel). The nonce is random per attempt.
+3. In the ML tab the owner clicks the bookmarklet. It extracts the data (below) and sends
+   `{type: 'belvicto-ml-import', v: 1, nonce, store, data}`:
+   - via `window.opener.postMessage(msg, origin)` when `window.opener` is available, then `window.close()`;
+   - otherwise (opener severed by COOP, or the bookmarklet was used on a listing opened by hand)
+     it opens `origin + '/admin/tienda?store=' + store + '#mlimport=' + base64url(utf8(JSON))` in a new tab.
+   `origin` comes from the `#belvicto=` hash; without it the default is `https://belvicto.com`.
+   Only `https://belvicto.com`, `https://www.belvicto.com`, `http://localhost:<port>` and
+   `http://127.0.0.1:<port>` are accepted as targets.
+4. Admin receives it (message listener: `event.origin` must be an `https://` Mercado Libre host, nonce must
+   match an open attempt; or the `#mlimport=` hash on load, which is removed from the URL immediately),
+   shows a **preview** (photo thumbnails, name, price, compare price, stock, brand, specs count,
+   description length, list of fields NOT found), and "Crear producto":
+   - `adminSaveProduct` with the mapped fields, `active: false`, category '' → then
+   - `POST admin/image-import.php {product_id, urls}` → server downloads the photos
+   - opens the normal ProductEditor on the new product; toast "Importado como inactivo: revisa y actívalo"
+     plus any photo errors.
+   - Duplicate check before creating: if a product (any store, from the admin list data already loaded
+     for both stores via adminProducts) has an ml_url containing the same item id (`MCO\d+`), warn with
+     "Ver existente" / "Crear de todos modos".
+
+### Bookmarklet extraction (runs on the ML page, no network calls, no external scripts)
+
+- Must be on a Mercado Libre host (`*.mercadolibre.com.co`, `*.mercadolibre.com`); dev fixture hosts
+  `localhost`/`127.0.0.1` are also accepted. Otherwise `alert('Abre una publicación de Mercado Libre y vuelve a tocar "Enviar a Belvicto".')`.
+- **Login / verification:** if no product title can be found AND (the URL path contains `/login`,
+  `/jms/`, `/gz/account-verification`, or the page has a password input, or a "Ingresa"/"verifica" style
+  wall), `alert('Primero debes iniciar sesión en Mercado Libre para poder importar un producto.')`.
+  If no title is found otherwise: `alert('No encontré los datos de la publicación en esta página.')`.
+- Sources, in order, merging the first non-empty value per field:
+  1. `script[type="application/ld+json"]` objects (also inside `@graph`) with `@type` Product:
+     name, image (string | array), description, brand(.name), sku, offers(.price / .lowPrice), offers.availability.
+  2. DOM: title `h1.ui-pdp-title` (fallback first `h1`); price `meta[itemprop="price"]`, else
+     `.ui-pdp-price__second-line .andes-money-amount__fraction`; original price
+     `.ui-pdp-price__original-value .andes-money-amount__fraction` or `s .andes-money-amount__fraction`;
+     stock from `.ui-pdp-buybox__quantity__available` text "(N disponibles)" (or "Último disponible" → 1);
+     description `.ui-pdp-description__content` innerText; specs from `.andes-table` rows (`th` / `td`)
+     and `.ui-vpp-highlighted-specs__key-value` ("Label: value"); brand from a spec labelled Marca.
+  3. og meta: `og:title`, `og:image`.
+- Images: gallery `figure img` / `.ui-pdp-gallery img` (`data-zoom`, `srcset` largest, `src`), plus
+  JSON-LD images; keep only `https://*.mlstatic.com/` URLs; normalise picture URLs of the form
+  `.../D_NQ_NP_<id>-<suffix>.<ext>` to the original-size `-O` variant; dedupe by `<id>`; max 12; skip
+  data: URLs and tiny thumbnails.
+- Prices: digits only (COP has no decimals; "189.900" → 189900).
+- Item id: from the URL (`MCO-?\d+`, or `item_id:`/`wid=` params); `permalink` = canonical link
+  (`link[rel=canonical]`) else `location.href` without hash.
+- Payload `data`: `{ item_id, permalink, title, price, original_price, stock, brand, sku, description,
+  specs: [{label, value}], images: [url], found: [field names], source: 'ld+json'|'dom'|... }`.
+  Cap strings (description 5000, specs 30 rows) before sending.
+
+### Mapping to Product (done in the admin, then the normal save validation applies)
+
+name=title(≤120), price, compare_at_price=original_price if > price, stock, brand, sku,
+description, short_description = first non-empty line of description (≤200, cut on a word),
+specs (excluding Marca since it is in brand), ml_url = permalink (must pass the ml_url rule, else the
+pasted link), active=false, featured=false, category=''.
+
+### Endpoint
+
+`POST admin/image-import.php` `{ product_id, urls: [string] }` (admin guard, CSRF, origin) →
+`{ ok, images: [Image], errors: [{url, error}] }`. Rules: ≤12 URLs and never more than the product's
+remaining photo slots; each URL must be `https://` on a host ending in `.mlstatic.com` (else error
+`host`); download with curl (fallback streams), User-Agent `BelvictoStore/1.0 (+https://belvicto.com)`,
+15 s timeout, no redirects to other hosts, ≤10 MB, then the normal WebP pipeline. Per-URL failures
+are reported, not fatal. Dev only: config `ml_image_mock_dir` maps host `mock.mlstatic.com` to local files.

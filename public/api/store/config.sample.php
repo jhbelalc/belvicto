@@ -16,4 +16,5 @@ return [
     'uploads_url'         => '/uploads/store',
     'admin_password_hash' => '$2y$10$replace.with.output.of.store-hash-password.php',
     'allowed_hosts'       => ['belvicto.com', 'www.belvicto.com'],
+    // 'ml_image_mock_dir' => '...',  // dev-only: maps host mock.mlstatic.com to a local folder; leave unset in production
 ];

@@ -61,3 +61,16 @@ guárdalo como `config.php` y súbelo a `public_html/api/store/`.
 - Backend: `node tools/php-dev.mjs` (o `store-php` en `.claude/launch.json`), contraseña local `admin`.
 - Datos de ejemplo: `tools/store-seed.php --reset` (ver el encabezado del script).
 - Front: servidor `web-dev` (Vite en el puerto 3001), que reenvía `/api` y `/uploads` al PHP local.
+
+## Importar productos desde Mercado Libre
+
+1. En `/admin/tienda` toca **Importar de Mercado Libre**. La primera vez, arrastra el botón
+   **Enviar a Belvicto** a la barra de favoritos de Chrome (Ctrl+Shift+B la muestra).
+2. Pega el enlace de tu publicación y toca **Abrir en Mercado Libre**.
+3. En la pestaña de Mercado Libre toca el favorito **Enviar a Belvicto**. Si Mercado Libre pide
+   iniciar sesión, inicia sesión primero y vuelve a tocarlo.
+4. Revisa la vista previa en el admin y toca **Crear producto**: queda inactivo, con sus fotos.
+   Ponle categoría, revisa y actívalo.
+
+Si alguna foto no se descarga, el admin dice cuál; súbela a mano desde el editor.
+Si Mercado Libre cambia su página y falta algún dato, la vista previa lo muestra en "No encontrado".

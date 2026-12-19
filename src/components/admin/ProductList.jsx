@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Loader2, PackagePlus, Plus, Search } from 'lucide-react';
+import { Download, Loader2, PackagePlus, Plus, Search } from 'lucide-react';
 import { isSoldOut, normalizeText } from '@/lib/storeFormat';
 import {
     AlertDialog,
@@ -30,6 +30,7 @@ const ProductList = ({
     busyIds,
     onRetry,
     onNew,
+    onImport,
     onEdit,
     onToggle,
     onDuplicate,
@@ -79,10 +80,16 @@ const ProductList = ({
                         {products.length} {products.length === 1 ? 'producto' : 'productos'}
                     </span>
                 </h2>
-                <button type="button" onClick={onNew} className={`${BTN_PRIMARY} ml-auto`}>
-                    <Plus className="h-4 w-4" aria-hidden="true" />
-                    Nuevo producto
-                </button>
+                <div className="ml-auto flex flex-wrap items-center gap-2">
+                    <button type="button" onClick={onImport} className={BTN_GHOST}>
+                        <Download className="h-4 w-4" aria-hidden="true" />
+                        Importar de Mercado Libre
+                    </button>
+                    <button type="button" onClick={onNew} className={BTN_PRIMARY}>
+                        <Plus className="h-4 w-4" aria-hidden="true" />
+                        Nuevo producto
+                    </button>
+                </div>
             </div>
 
             {products.length > 0 && (
