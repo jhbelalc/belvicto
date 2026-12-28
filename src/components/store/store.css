@@ -256,6 +256,52 @@ html[data-theme='contrast'] .shop-chip:hover {
 html[data-theme='contrast'] .shop-chip[aria-pressed='true']:hover {
   color: rgb(0 0 0);
 }
+/* Segmented switch (gender filter) */
+.shop-seg {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 0.25rem;
+  background: rgb(var(--s-panel));
+  border: 1px solid rgb(var(--s-line) / 0.28);
+  border-radius: 999px;
+}
+@media (min-width: 640px) {
+  .shop-seg {
+    width: 26rem;
+  }
+}
+.shop-seg-btn {
+  position: relative;
+  min-height: 2.5rem;
+  padding: 0 0.75rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: rgb(var(--s-fg));
+  border-radius: 999px;
+  transition: color 0.2s;
+}
+.shop-seg-btn:hover {
+  color: rgb(var(--s-accent));
+}
+.shop-seg-btn[aria-pressed='true'] {
+  color: rgb(var(--s-accent-fg));
+}
+.shop-seg-thumb {
+  position: absolute;
+  inset: 0;
+  background: rgb(var(--s-accent));
+  border-radius: 999px;
+  box-shadow: var(--s-glow);
+}
+.shop-seg-count {
+  margin-left: 0.15rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+html[data-theme='contrast'] .shop-seg {
+  border-color: rgb(255 255 255);
+}
 .shop-input {
   width: 100%;
   min-height: 2.6rem;

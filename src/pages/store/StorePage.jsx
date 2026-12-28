@@ -4,14 +4,16 @@ import { useSearchParams } from 'react-router-dom';
 import { useReducedMotion } from 'framer-motion';
 import { AlertTriangle, ExternalLink, PackageOpen, Search, X } from 'lucide-react';
 import { useI18n } from '@/i18n/LanguageContext';
-import { normalizeText } from '@/lib/storeFormat';
+import { normalizeText, productGender } from '@/lib/storeFormat';
 import StoreShell from '@/components/store/StoreShell';
 import ProductCard from '@/components/store/ProductCard';
+import GenderFilter from '@/components/store/GenderFilter';
 import { GridSkeleton } from '@/components/store/Skeletons';
 import { STORE_THEMES } from '@/components/store/storeTheme';
 import { useStoreData } from '@/components/store/useStoreData';
 
 const SORTS = ['featured', 'priceAsc', 'priceDesc', 'name'];
+const GENDERS = ['hombre', 'mujer'];
 
 const sortProducts = (list, sort) => {
     const out = [...list];
@@ -109,6 +111,10 @@ const StorePage = ({ store }) => {
 
     const cat = params.get('cat') || '';
     const qParam = params.get('q') || '';
+    // Only the watch store is split by gender.
+    const hasGender = store === 'reloj';
+    const genderRaw = params.get('genero');
+    const gender = hasGender && GENDERS.includes(genderRaw) ? genderRaw : '';
     const sortRaw = params.get('sort') || 'featured';
     const sort = SORTS.includes(sortRaw) ? sortRaw : 'featured';
 
@@ -160,10 +166,11 @@ const StorePage = ({ store }) => {
     const categories = data?.categories ?? [];
     const settings = data?.settings;
 
-    const visible = useMemo(() => {
+    // Everything except the gender filter, so its counts follow the search and category.
+    const matched = useMemo(() => {
         if (!products) return [];
         const needle = normalizeText(qParam.trim());
-        const filtered = products.filter((p) => {
+        return products.filter((p) => {
             if (cat && p.category !== cat) return false;
             if (!needle) return true;
             const hay = normalizeText(
@@ -171,12 +178,26 @@ const StorePage = ({ store }) => {
             );
             return hay.includes(needle);
         });
-        return sortProducts(filtered, sort);
-    }, [products, cat, qParam, sort]);
+    }, [products, cat, qParam]);
+
+    const genderCounts = useMemo(() => {
+        const counts = { all: matched.length, hombre: 0, mujer: 0 };
+        matched.forEach((p) => {
+            const g = productGender(p);
+            if (g.hombre) counts.hombre += 1;
+            if (g.mujer) counts.mujer += 1;
+        });
+        return counts;
+    }, [matched]);
+
+    const visible = useMemo(
+        () => sortProducts(gender ? matched.filter((p) => productGender(p)[gender]) : matched, sort),
+        [matched, gender, sort]
+    );
 
     const title = settings?.title || t(theme.titleKey);
-    const filtersActive = Boolean(cat || qParam || sort !== 'featured');
-    const gridKey = `${cat}|${qParam}|${sort}`;
+    const filtersActive = Boolean(cat || gender || qParam || sort !== 'featured');
+    const gridKey = `${cat}|${gender}|${qParam}|${sort}`;
 
     return (
         <StoreShell store={store}>
@@ -233,6 +254,14 @@ const StorePage = ({ store }) => {
                                 </select>
                             </div>
                         </div>
+                        {hasGender && (
+                            <GenderFilter
+                                value={gender}
+                                counts={genderCounts}
+                                onChange={(g) => setParam('genero', g)}
+                                reduce={Boolean(reduce)}
+                            />
+                        )}
                         {categories.length > 0 && (
                             <div
                                 role="group"
