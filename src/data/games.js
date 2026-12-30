@@ -5,6 +5,34 @@
 
 export const GAMES = [
     {
+        id: 'labyrinth',
+        name: 'Labyrinth',
+        tagline: {
+            en: '3D memory maze',
+            es: 'Laberinto de memoria en 3D',
+        },
+        url: 'https://www.belvicto.com/games/labyrinth/',
+        icon: '/images/labyrinth.svg',
+        storeUrl: 'https://apps.apple.com/us/app/labyrinth-memory-maze/id6839039313',
+        playUrl: 'https://play.google.com/store/apps/details?id=com.belvicto.labyrinth',
+        intro: {
+            en: 'Take a quick look at the way out, then find it from memory. Labyrinth shows you the maze from above with the escape route marked, then drops you inside it in 3D. Walk the corridors and retrace the path: you get just enough time to leave, or you lose.',
+            es: 'Echa un vistazo rápido a la salida y luego encuéntrala de memoria. Labyrinth te muestra el laberinto desde arriba con la ruta de escape marcada y después te lleva dentro en 3D. Recorre los pasillos y repite el camino: tienes el tiempo justo para salir, o pierdes.',
+        },
+        facts: {
+            en: [
+                'Study the maze from above while the way out is shown.',
+                'Then walk it in first-person 3D, with only your memory to guide you.',
+                'Find the exit before the time runs out.',
+            ],
+            es: [
+                'Estudia el laberinto desde arriba mientras se muestra la salida.',
+                'Luego recórrelo en 3D en primera persona, guiándote solo con tu memoria.',
+                'Encuentra la salida antes de que se acabe el tiempo.',
+            ],
+        },
+    },
+    {
         id: 'wasp',
         name: 'Wasp',
         tagline: {
@@ -30,35 +58,6 @@ export const GAMES = [
                 'Toca o haz clic a la izquierda, al centro o a la derecha para elegir tu carril.',
                 '6 niveles de gotas y burbujas que esquivar.',
                 'Se juega en el navegador, sin instalar nada.',
-            ],
-        },
-    },
-    {
-        id: 'labyrinth',
-        name: 'Labyrinth',
-        tagline: {
-            en: '3D memory maze',
-            es: 'Laberinto de memoria en 3D',
-        },
-        url: 'https://www.belvicto.com/games/labyrinth/',
-        icon: '/images/labyrinth.svg',
-        storeUrl: 'https://apps.apple.com/us/app/labyrinth-memory-maze/id6839039313',
-        // Not on Google Play yet: shows the early tester popup. Replace with `playUrl` once published.
-        playTesterEmail: 'belvictodeveloper@gmail.com',
-        intro: {
-            en: 'Take a quick look at the way out, then find it from memory. Labyrinth shows you the maze from above with the escape route marked, then drops you inside it in 3D. Walk the corridors and retrace the path: you get just enough time to leave, or you lose.',
-            es: 'Echa un vistazo rápido a la salida y luego encuéntrala de memoria. Labyrinth te muestra el laberinto desde arriba con la ruta de escape marcada y después te lleva dentro en 3D. Recorre los pasillos y repite el camino: tienes el tiempo justo para salir, o pierdes.',
-        },
-        facts: {
-            en: [
-                'Study the maze from above while the way out is shown.',
-                'Then walk it in first-person 3D, with only your memory to guide you.',
-                'Find the exit before the time runs out.',
-            ],
-            es: [
-                'Estudia el laberinto desde arriba mientras se muestra la salida.',
-                'Luego recórrelo en 3D en primera persona, guiándote solo con tu memoria.',
-                'Encuentra la salida antes de que se acabe el tiempo.',
             ],
         },
     },

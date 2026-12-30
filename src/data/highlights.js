@@ -126,11 +126,12 @@ export const HIGHLIGHTS = [
         id: 'thecatalog',
         name: 'TheCatalog',
         tagline: {
-            en: 'Product catalogs for iPhone and iPad',
-            es: 'Catálogos de productos para iPhone y iPad',
+            en: 'Product catalogs for iPhone, iPad and Android',
+            es: 'Catálogos de productos para iPhone, iPad y Android',
         },
         logo: '/images/thecatalog.png',
         storeUrl: 'https://apps.apple.com/us/app/thecatalog-product-catalogs/id6829320432',
+        playUrl: 'https://play.google.com/store/apps/details?id=com.belvicto.thecatalog',
         intro: {
             en: 'TheCatalog turns your phone into a tool for building product catalogs in minutes and sharing them as a PDF by WhatsApp, email or any app. Made for small businesses, shops, catalog sellers, makers and distributors.',
             es: 'TheCatalog convierte tu teléfono en una herramienta para crear catálogos de productos en minutos y compartirlos en PDF por WhatsApp, correo o cualquier app. Pensada para pequeños negocios, tiendas, vendedores por catálogo, artesanos y distribuidores.',
@@ -177,13 +178,13 @@ export const HIGHLIGHTS = [
                         'PDF catalogs in a grid or list layout.',
                         'Editable Word and PowerPoint files (Pro).',
                         'Your logo, phone, email, website and social networks on the catalog.',
-                        "Share straight from your iPhone's share sheet.",
+                        "Share straight from your phone's share menu.",
                     ],
                     es: [
                         'Catálogos en PDF con diseño de cuadrícula o de lista.',
                         'Archivos editables de Word y PowerPoint (Pro).',
                         'Tu logo, teléfono, correo, sitio web y redes sociales en el catálogo.',
-                        'Comparte directamente desde el menú de compartir de tu iPhone.',
+                        'Comparte directamente desde el menú de compartir de tu teléfono.',
                     ],
                 },
             },
@@ -219,8 +220,8 @@ export const HIGHLIGHTS = [
             },
         ],
         outro: {
-            en: 'Also: light and dark themes, in English or Spanish, on iPhone and iPad.',
-            es: 'Además: temas claro y oscuro, en inglés o español, en iPhone y iPad.',
+            en: 'Also: light and dark themes, in English or Spanish, on iPhone, iPad and Android.',
+            es: 'Además: temas claro y oscuro, en inglés o español, en iPhone, iPad y Android.',
         },
         videos: [
             { id: 'F7zbjiq0z_c', type: 'short', lang: 'en', title: { en: 'TheCatalog short', es: 'Short de TheCatalog' } },
